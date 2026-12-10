@@ -32,4 +32,3 @@ RUN dnf install -y podman
 # zram
 RUN dnf install -y zram
 RUN systemctl enable zram-swap
-

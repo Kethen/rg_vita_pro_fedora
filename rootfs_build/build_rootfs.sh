@@ -20,6 +20,7 @@ fi
 
 podman run \
 	--rm -it \
+	--security-opt label=disable \
 	-v ../:/work_dir \
 	--arch aarch64 \
 	--entrypoint /bin/bash \

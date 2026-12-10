@@ -15,7 +15,8 @@ then
 	echo root device not found
 fi
 
-printf "start=${BOOT_START}, size=${BOOT_SIZE}, bootable, type=0C\n start=$((BOOT_START + BOOT_SIZE)) type=83\n" | sfdisk --force $root_device
+sfdisk --delete --force $root_device
+printf "start=${BOOT_START}, size=${BOOT_SIZE}, bootable, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, name=system\n start=$((BOOT_START + BOOT_SIZE)), type=L\n" | sfdisk -a --force $root_device
 partprobe $root_device
 btrfs filesystem resize max /
 

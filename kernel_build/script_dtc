@@ -11,4 +11,8 @@ sed -i 's/abs-ry-max = <0x61a8>;/abs-ry-max = <32768>;/' ./rk3576-anbernic-rg-vi
 # disable vop color management, it's broken
 sed -i 's/reg-names = "vop", "gamma-lut";/reg-names = "vop";/' ./rk3576-anbernic-rg-vita-pro.dts
 
+# fix sensor rotation
+sed -i 's/mount-matrix = "-1", "0", "0", "0", "1", "0", "0", "0", "-1";/mount-matrix = "0", "1", "0", "1", "0", "0", "0", "0", "-1";/' ./rk3576-anbernic-rg-vita-pro.dts
+
 dtc -I dts -O dtb ./rk3576-anbernic-rg-vita-pro.dts -o ./rk3576-anbernic-rg-vita-pro.dtb
+

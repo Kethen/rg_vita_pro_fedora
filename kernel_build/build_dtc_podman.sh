@@ -18,6 +18,7 @@ bash prep
 
 podman run \
 	--rm -it \
+	--security-opt label=disable \
 	-v "$rocknix_dir":/rocknix_dir \
 	-v ./:/work_dir \
 	-w /work_dir \
