@@ -16,7 +16,7 @@
 
 #define CALIBRATION_FILE "/etc/vita_controller_calibration"
 #define CALIBRATION_FOLD 10
-#define CALIBRATION_SLOTS ((360 / CALIBRATION_FOLD) + 1)
+#define CALIBRATION_SLOTS ((360 / CALIBRATION_FOLD))
 
 int setup_uinput(){
 	int fd = open("/dev/uinput", O_WRONLY | O_NONBLOCK);
@@ -226,11 +226,11 @@ void get_hypotenuse_slot_rad_width_height(double &hypotenuse, int &slot, double 
 		// bottom right
 		slot = 270 + (90 - slot * -1);
 	}
-	if (slot > 360){
-		slot = 360;
-	}
 	if (slot < 0){
-		slot = 0;
+		slot = (360 + slot);
+	}
+	if (slot >= 360){
+		slot = slot % 360;
 	}
 
 	slot = slot / CALIBRATION_FOLD;
