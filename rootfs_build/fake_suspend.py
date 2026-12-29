@@ -4,6 +4,7 @@ import re
 import evdev
 import threading
 import time
+import subprocess
 
 power_key_dev_name = "rk805 pwrkey"
 power_key_code = 116
@@ -163,6 +164,22 @@ def radio_state(up):
 
 		write_file(soft_kill_path, to_write)
 
+def mutter_display_control(on):
+	users = os.listdir("/var/run/user")
+	mode = 3;
+	if on:
+		mode = 0;
+	for user in users:
+		dbus_path = "/var/run/user/{0}/bus".format(user)
+		if not os.path.exists(dbus_path):
+			continue
+		command = "sudo -u \\#{0} busctl --address=unix:path={1} --timeout=1s set-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig org.gnome.Mutter.DisplayConfig PowerSaveMode i {2}".format(user, dbus_path, mode)
+		print("mutter busctl command: {0}".format(command))
+		result = subprocess.run(command, shell = True, capture_output = True)
+		print("mutter busctl stdout: {0}".format(result.stdout))
+		print("mutter busctl stderr: {0}".format(result.stderr))
+	time.sleep(0.5)
+
 # daemon mode
 suspended = False
 def toggle_suspend(skip_backlight, devices):
@@ -176,11 +193,13 @@ def toggle_suspend(skip_backlight, devices):
 		#cpu_level(True)
 		radio_state(True)
 		unfreeze_apps()
+		mutter_display_control(True)
 	else:
 		print("suspending")
 		grab_devices(devices, True)
 		if not skip_backlight:
 			backlight_control(False)
+		mutter_display_control(False)
 		led_control(False)
 		#cpu_level(False)
 		radio_state(False)
@@ -230,10 +249,10 @@ def oneshot_mode(devices, power_key_dev):
 		powmon_thread = threading.Thread(target=powmon, args=[powmon_control])
 		powmon_thread.start()
 
-	toggle_suspend(False, devices)
+	toggle_suspend(True, devices)
 	for event in power_key_dev.read_loop():
 		if event.code == power_key_code and event.value == 0:
-			toggle_suspend(False, devices)
+			toggle_suspend(True, devices)
 			power_key_dev.ungrab()
 			break
 
